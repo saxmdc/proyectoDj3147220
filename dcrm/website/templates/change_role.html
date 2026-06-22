@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Cambiar Rol — {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5 col-md-7">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb" style="background:none; padding:0;">
+        <li class="breadcrumb-item">
+          <a href="/" style="color:var(--primary-light);" data-spa>Dashboard</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="/manage_users/" style="color:var(--primary-light);" data-spa>Usuarios</a>
+        </li>
+        <li class="breadcrumb-item active" style="color:var(--text-muted);">Cambiar Rol</li>
+      </ol>
+    </nav>
+
+    <div class="text-center mb-4">
+      <div class="hero-logo mx-auto mb-3" style="width:70px; height:70px; font-size:2rem; border-radius:20px; background: var(--grad-accent);">
+        <i class="bi bi-person-gear"></i>
+      </div>
+      <h1 class="section-title">
+        Cambiar <span>Rol</span>
+      </h1>
+    </div>
+
+    <div class="form-card">
+      <!-- Info del usuario -->
+      <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3"
+           style="background:rgba(99,102,241,0.08); border:1px solid var(--border-glass);">
+        <div class="user-avatar" style="background:rgba(99,102,241,0.2); color:var(--primary-light); width:48px; height:48px; font-size:1.1rem;">
+          {{ target_user.username|first|upper }}
+        </div>
+        <div>
+          <strong style="font-size:1rem;">{{ target_user.username }}</strong>
+          <div style="color:var(--text-muted); font-size:0.82rem;">
+            {{ target_user.get_full_name|default:"Sin nombre" }} — {{ target_user.email }}
+          </div>
+          <div class="mt-1">
+            Rol actual:
+            {% if target_user.profile.role == 'admin' %}
+              <span class="role-badge role-admin"><i class="bi bi-shield-fill"></i> Admin</span>
+            {% elif target_user.profile.role == 'editor' %}
+              <span class="role-badge role-editor"><i class="bi bi-pencil-fill"></i> Editor</span>
+            {% else %}
+              <span class="role-badge role-viewer"><i class="bi bi-eye-fill"></i> Viewer</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label" for="id_role">
+            <i class="bi bi-shield me-1"></i>Nuevo Rol
+          </label>
+          {{ form.role }}
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-check-lg"></i> Guardar Rol
+          </button>
+          <a href="/manage_users/" class="btn btn-outline-secondary" data-spa>
+            <i class="bi bi-x-lg"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
