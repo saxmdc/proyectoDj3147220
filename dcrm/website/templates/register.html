@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Registro de Usuario{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-xl-5">
+
+    <div class="text-center mb-4">
+      <div class="hero-logo mx-auto mb-3" style="width:70px; height:70px; font-size:2rem; border-radius:20px;">
+        <i class="bi bi-person-plus-fill"></i>
+      </div>
+      <h1 class="section-title">
+        Crear <span>Cuenta</span>
+      </h1>
+      <p class="section-subtitle">
+        Regístrate para acceder al sistema CRM
+      </p>
+    </div>
+
+    <!-- Card del formulario -->
+    <div class="form-card">
+      <form method="POST" id="register-form" novalidate>
+        {% csrf_token %}
+
+        <!-- Nombre y Apellido -->
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="id_first_name">
+              <i class="bi bi-person me-1"></i>Nombre <span style="color:var(--danger);">*</span>
+            </label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+              <div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="id_last_name">
+              Apellido <span style="color:var(--danger);">*</span>
+            </label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+              <div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="form-label" for="id_email">
+            <i class="bi bi-envelope me-1"></i>Correo Electrónico <span style="color:var(--danger);">*</span>
+          </label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Username -->
+        <div class="mb-3">
+          <label class="form-label" for="id_username">
+            <i class="bi bi-at me-1"></i>Nombre de Usuario <span style="color:var(--danger);">*</span>
+          </label>
+          {{ form.username }}
+          <div class="form-text" style="color:var(--text-muted); font-size:0.78rem;">
+            4-20 caracteres. Solo letras, números y guión bajo (_).
+          </div>
+          {% if form.username.errors %}
+            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Password 1 -->
+        <div class="mb-3">
+          <label class="form-label" for="id_password1">
+            <i class="bi bi-lock me-1"></i>Contraseña <span style="color:var(--danger);">*</span>
+          </label>
+          <div class="input-group">
+            {{ form.password1 }}
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="togglePassword('id_password1', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="form-text" style="color:var(--text-muted); font-size:0.78rem;">
+            Mínimo 8 caracteres, 1 mayúscula y 1 número. Sin &lt; &gt; &amp; " ' ` ; \
+          </div>
+          {% if form.password1.errors %}
+            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Password 2 (confirmación) -->
+        <div class="mb-4">
+          <label class="form-label" for="id_password2">
+            <i class="bi bi-lock-fill me-1"></i>Confirmar Contraseña <span style="color:var(--danger);">*</span>
+          </label>
+          <div class="input-group">
+            {{ form.password2 }}
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="togglePassword('id_password2', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% if form.password2.errors %}
+            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Errores no específicos de campo -->
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-3">
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Nota sobre roles -->
+        <div class="alert alert-info mb-4" style="font-size:0.82rem;">
+          <i class="bi bi-info-circle me-1"></i>
+          El primer usuario registrado obtiene el rol de <strong>Administrador</strong>.
+          Los demás comienzan como <strong>Visualizador</strong> y pueden ser promovidos por un admin.
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2" id="btn-register">
+          <i class="bi bi-person-check"></i> Crear mi Cuenta
+        </button>
+
+      </form>
+
+      <hr class="divider">
+      <p class="text-center mb-0" style="font-size:0.875rem; color:var(--text-muted);">
+        ¿Ya tienes cuenta?
+        <a href="/" class="fw-semibold" style="color:var(--primary-light);" data-spa>
+          Inicia sesión aquí
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.querySelector('i').className = 'bi bi-eye-slash';
+    } else {
+      input.type = 'password';
+      btn.querySelector('i').className = 'bi bi-eye';
+    }
+  }
+
+  (function() {
+    'use strict';
+    const REGEX_USERNAME = /^[a-zA-Z0-9_]{4,20}$/;
+    const REGEX_PASSWORD = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+    const REGEX_NAME     = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s\-]{2,50}$/;
+    const REGEX_EMAIL    = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
+    function addError(inputEl, msg) {
+      inputEl.classList.add('is-invalid');
+      inputEl.classList.remove('is-valid');
+      let errEl = inputEl.closest('.col-6, .mb-3, .mb-4, .input-group')?.nextElementSibling;
+      let existing = inputEl.parentElement.querySelector('.inline-reg-err')
+                  || inputEl.closest('.col-6, .mb-3, .mb-4')?.querySelector('.inline-reg-err');
+      if (!existing) {
+        const div = document.createElement('div');
+        div.className = 'invalid-feedback d-block inline-reg-err';
+        div.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>${msg}`;
+        inputEl.parentElement.appendChild(div);
+      }
+    }
+
+    function clearError(inputEl) {
+      inputEl.classList.remove('is-invalid');
+      inputEl.classList.add('is-valid');
+      inputEl.parentElement.querySelectorAll('.inline-reg-err').forEach(e => e.remove());
+    }
+
+    const form = document.getElementById('register-form');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+      let ok = true;
+
+      const fn   = document.getElementById('id_first_name');
+      const ln   = document.getElementById('id_last_name');
+      const em   = document.getElementById('id_email');
+      const un   = document.getElementById('id_username');
+      const pw1  = document.getElementById('id_password1');
+      const pw2  = document.getElementById('id_password2');
+
+      if (fn && !REGEX_NAME.test(fn.value.trim()))   { addError(fn, 'Solo letras y espacios.'); ok = false; } else if(fn) clearError(fn);
+      if (ln && !REGEX_NAME.test(ln.value.trim()))   { addError(ln, 'Solo letras y espacios.'); ok = false; } else if(ln) clearError(ln);
+      if (em && !REGEX_EMAIL.test(em.value.trim()))  { addError(em, 'Correo inválido.'); ok = false; } else if(em) clearError(em);
+      if (un && !REGEX_USERNAME.test(un.value.trim())){ addError(un, 'Solo letras, números y _ (4-20 chars).'); ok = false; } else if(un) clearError(un);
+      if (pw1 && !REGEX_PASSWORD.test(pw1.value))   { addError(pw1, 'Mínimo 8 chars, 1 mayúscula, 1 número.'); ok = false; } else if(pw1) clearError(pw1);
+      if (pw2 && pw1 && pw1.value !== pw2.value)     { addError(pw2, 'Las contraseñas no coinciden.'); ok = false; } else if(pw2) clearError(pw2);
+
+      if (!ok) e.preventDefault();
+    });
+  })();
+</script>
+{% endblock %}
