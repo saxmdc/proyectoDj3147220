@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Actualizar Registro #{{ record.id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb" style="background:none; padding:0;">
+        <li class="breadcrumb-item">
+          <a href="/" style="color:var(--primary-light);" data-spa>
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="/record/{{ record.id }}/" style="color:var(--primary-light);" data-spa>
+            {{ record.first_name }} {{ record.last_name }}
+          </a>
+        </li>
+        <li class="breadcrumb-item active" style="color:var(--text-muted);">Editar</li>
+      </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="section-title">
+          <span>Actualizar</span> Registro
+        </h1>
+        <p class="section-subtitle mb-0">
+          Modifica los campos necesarios del cliente
+          <strong>{{ record.first_name }} {{ record.last_name }}</strong>.
+        </p>
+      </div>
+      <span class="badge-id" style="font-size:0.9rem;">ID #{{ record.id }}</span>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-card" style="max-width:100%;">
+      <form method="POST" id="update-record-form" novalidate>
+        {% csrf_token %}
+
+        <div class="row g-3">
+          {% for field in form %}
+          <div class="col-md-6">
+            <label class="form-label" for="{{ field.id_for_label }}">
+              {{ field.label }}
+              {% if field.field.required %}<span style="color:var(--danger);">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}
+              {% for error in field.errors %}
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                </div>
+              {% endfor %}
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <hr class="divider">
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn btn-warning flex-grow-1 py-2" id="btn-update-record">
+            <i class="bi bi-pencil-square"></i> Actualizar Registro
+          </button>
+          <a href="/record/{{ record.id }}/" class="btn btn-outline-secondary py-2" data-spa>
+            <i class="bi bi-arrow-left"></i> Cancelar
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  'use strict';
+  const REGEX = {
+    name:    /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s\-]{2,50}$/,
+    email:   /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/,
+    phone:   /^\+?[\d\s\-\(\)]{7,15}$/,
+    address: /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s\.\,\#\-]{5,100}$/,
+    city:    /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s\-]{2,50}$/,
+    zip:     /^\d{3,10}$/,
+  };
+
+  const validations = {
+    'id_rec_first_name': { regex: REGEX.name,    msg: 'Solo letras y espacios (2-50 caracteres).' },
+    'id_rec_last_name':  { regex: REGEX.name,    msg: 'Solo letras y espacios (2-50 caracteres).' },
+    'id_rec_email':      { regex: REGEX.email,   msg: 'Correo inválido. Ej: nombre@dominio.com' },
+    'id_rec_phone':      { regex: REGEX.phone,   msg: 'Teléfono inválido. 7-15 dígitos.' },
+    'id_rec_address':    { regex: REGEX.address, msg: 'Dirección inválida. (5-100 caracteres)' },
+    'id_rec_city':       { regex: REGEX.city,    msg: 'Solo letras y espacios.' },
+    'id_rec_state':      { regex: REGEX.city,    msg: 'Solo letras y espacios.' },
+    'id_rec_zip':        { regex: REGEX.zip,     msg: 'Solo números (3-10 dígitos).' },
+  };
+
+  function validate(input, rule) {
+    const val = input.value.trim();
+    const ok  = rule.regex.test(val) && val.length > 0;
+    let errEl = input.parentElement.querySelector('.inline-err');
+    if (!ok && val.length > 0) {
+      input.classList.add('is-invalid'); input.classList.remove('is-valid');
+      if (!errEl) { errEl = document.createElement('div'); errEl.className = 'invalid-feedback d-block inline-err'; input.parentElement.appendChild(errEl); }
+      errEl.innerHTML = `<i class="bi bi-exclamation-circle me-1"></i>${rule.msg}`;
+    } else if (val.length > 0) {
+      input.classList.remove('is-invalid'); input.classList.add('is-valid');
+      if (errEl) errEl.remove();
+    } else {
+      input.classList.remove('is-invalid', 'is-valid');
+      if (errEl) errEl.remove();
+    }
+    return ok || val.length === 0;
+  }
+
+  Object.entries(validations).forEach(([id, rule]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('blur', () => validate(el, rule));
+    el.addEventListener('input', () => { if (el.classList.contains('is-invalid')) validate(el, rule); });
+  });
+
+  const form = document.getElementById('update-record-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      let allValid = true;
+      Object.entries(validations).forEach(([id, rule]) => {
+        const el = document.getElementById(id);
+        if (el && !validate(el, rule)) allValid = false;
+      });
+      if (!allValid) { e.preventDefault(); form.querySelector('.is-invalid')?.focus(); }
+    });
+  }
+})();
+</script>
+{% endblock %}
