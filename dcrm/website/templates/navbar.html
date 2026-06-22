@@ -1,0 +1,106 @@
+<!-- navbar.html — Barra de navegación principal del sistema -->
+<nav class="navbar navbar-expand-lg" id="main-navbar">
+  <div class="container-fluid">
+
+    <!-- Logo / Brand -->
+    <a class="navbar-brand" href="/" data-spa>
+      <div class="brand-icon">
+        <i class="bi bi-diagram-3-fill"></i>
+      </div>
+      Django&nbsp;<span>CRM</span>
+    </a>
+
+    <!-- Toggler para móvil -->
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarMain"
+            aria-controls="navbarMain"
+            aria-expanded="false"
+            aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Links de navegación -->
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+
+        {% if user.is_authenticated %}
+          <!-- Dashboard -->
+          <li class="nav-item">
+            <a class="nav-link" href="/" data-spa>
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+
+          <!-- Agregar Registro (admin y editor) -->
+          {% if user.profile.role == 'admin' or user.profile.role == 'editor' %}
+          <li class="nav-item">
+            <a class="nav-link" href="/add_record/" data-spa>
+              <i class="bi bi-plus-circle"></i> Nuevo Registro
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- Gestión de Usuarios (solo admin) -->
+          {% if user.profile.role == 'admin' %}
+          <li class="nav-item">
+            <a class="nav-link" href="/manage_users/" data-spa>
+              <i class="bi bi-people"></i> Usuarios
+            </a>
+          </li>
+          {% endif %}
+
+        {% else %}
+          <!-- Links cuando no está autenticado -->
+          <li class="nav-item">
+            <a class="nav-link" href="/" data-spa>
+              <i class="bi bi-house"></i> Inicio
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/register/" data-spa>
+              <i class="bi bi-person-plus"></i> Registrarse
+            </a>
+          </li>
+        {% endif %}
+
+      </ul>
+
+      <!-- Sección derecha del navbar -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+
+        {% if user.is_authenticated %}
+          <!-- Información del usuario y rol -->
+          <li class="nav-item">
+            <span class="nav-link pe-none" style="cursor:default;">
+              <i class="bi bi-person-circle me-1" style="color:var(--primary-light);"></i>
+              <strong style="color:var(--text-primary);">{{ user.username }}</strong>
+            </span>
+          </li>
+          <li class="nav-item">
+            {% if user.profile.role == 'admin' %}
+              <span class="role-badge role-admin">
+                <i class="bi bi-shield-fill"></i> Admin
+              </span>
+            {% elif user.profile.role == 'editor' %}
+              <span class="role-badge role-editor">
+                <i class="bi bi-pencil-fill"></i> Editor
+              </span>
+            {% else %}
+              <span class="role-badge role-viewer">
+                <i class="bi bi-eye-fill"></i> Viewer
+              </span>
+            {% endif %}
+          </li>
+          <!-- Botón de cerrar sesión -->
+          <li class="nav-item">
+            <a class="nav-link" href="/logout/" style="color:var(--danger) !important;" data-no-spa="true">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </a>
+          </li>
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
